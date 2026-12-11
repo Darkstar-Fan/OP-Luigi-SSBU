@@ -31,12 +31,12 @@ unsafe extern "C" fn luigi_frame(fighter: &mut L2CFighterCommon) {
             WorkModule::on_flag(fighter.module_accessor, 0x2100000c);
         }
 
-        // --- 2. STURZFLUG-DOWN-AIR (Meteor + Abpraller bei Treffer) ---
-        if status_kind == *FIGHTER_STATUS_KIND_ATTACK_AIR && motion_kind == hash40("attack_air_lw") {
+        // --- 2. REPARIERTE STURZFLUG-DOWN-AIR (Absturzfrei bei Bodenkontakt!) ---
+        if is_air && status_kind == *FIGHTER_STATUS_KIND_ATTACK_AIR && motion_kind == hash40("attack_air_lw") {
             LUIGI_DAIR_DIVING[entry_id] = true;
             LUIGI_DAIR_TIMER[entry_id] += 1;
 
-            if LUIGI_DAIR_TIMER[entry_id] >= 3 && is_air {
+            if LUIGI_DAIR_TIMER[entry_id] >= 3 {
                 KineticModule::clear_speed_all(fighter.module_accessor);
                 KineticModule::add_speed(fighter.module_accessor, &Vector3f { x: 0.0, y: -3.4, z: 0.0 });
 
@@ -49,7 +49,6 @@ unsafe extern "C" fn luigi_frame(fighter: &mut L2CFighterCommon) {
                 if AttackModule::is_infliction_status(fighter.module_accessor, *COLLISION_KIND_MASK_HIT) {
                     LUIGI_DAIR_DIVING[entry_id] = false;
                     LUIGI_DAIR_TIMER[entry_id] = 0;
-                    AttackModule::clear(fighter.module_accessor, 1, false);
                     KineticModule::clear_speed_all(fighter.module_accessor);
                     KineticModule::add_speed(fighter.module_accessor, &Vector3f { x: 0.0, y: 2.3, z: 0.0 });
                     macros::EFFECT(fighter, Hash40::new("sys_bomb_d"), Hash40::new("top"), 0, 2, 0, 0, 0, 0, 1.1, 0, 0, 0, 0, 0, 0, true);
@@ -58,9 +57,7 @@ unsafe extern "C" fn luigi_frame(fighter: &mut L2CFighterCommon) {
                 }
             }
         } else {
-            if LUIGI_DAIR_DIVING[entry_id] {
-                AttackModule::clear(fighter.module_accessor, 1, false);
-            }
+            // Sobald Luigi den Boden berührt oder den Angriff beendet -> sauber zurücksetzen ohne Crash!
             LUIGI_DAIR_DIVING[entry_id] = false;
             LUIGI_DAIR_TIMER[entry_id] = 0;
         }
