@@ -1,0 +1,24 @@
+name: Build Smashline Mod
+on: [push, workflow_dispatch]
+env:
+  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@nightly
+        with:
+          components: rust-src
+      - name: Install cargo-skyline
+        run: cargo install cargo-skyline --locked
+      - name: Setup Skyline Toolchain
+        run: yes | cargo skyline update-std || true
+      - name: Build NRO
+        run: cargo skyline build --release
+      - name: Upload NRO
+        uses: actions/upload-artifact@v4
+        with:
+          name: dark-star-moveset
+          path: target/**/*.nro
