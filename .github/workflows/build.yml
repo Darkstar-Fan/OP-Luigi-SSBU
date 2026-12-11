@@ -16,7 +16,7 @@ jobs:
       - name: Setup Skyline Toolchain
         run: yes | cargo skyline update-std || true
       - name: Build NRO
-        run: cargo skyline build --release
+        run: yes | cargo skyline build --release
       - name: Upload NRO
         uses: actions/upload-artifact@v4
         with:
