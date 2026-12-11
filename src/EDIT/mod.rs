@@ -28,7 +28,7 @@ unsafe extern "C" fn luigi_frame(fighter: &mut L2CFighterCommon) {
             || status_kind == *FIGHTER_LUIGI_STATUS_KIND_SPECIAL_S_CHARGE
             || status_kind == *FIGHTER_LUIGI_STATUS_KIND_SPECIAL_S_RAM
         {
-            WorkModule::on_flag(fighter.module_accessor, *FIGHTER_LUIGI_STATUS_SPECIAL_S_WORK_INT_MISHIT_FLAG);
+            WorkModule::on_flag(fighter.module_accessor, 0x2100000c);
         }
 
         // --- 2. STURZFLUG-DOWN-AIR (Meteor + Abpraller bei Treffer) ---
@@ -65,7 +65,7 @@ unsafe extern "C" fn luigi_frame(fighter: &mut L2CFighterCommon) {
             LUIGI_DAIR_TIMER[entry_id] = 0;
         }
 
-        // --- 3. MASCHINENGEWEHR-CANCEL (Jeder A-Druck bricht sofort ab & feuert die Hitbox ohne Ausholzeit!) ---
+        // --- 3. MASCHINENGEWEHR-CANCEL ---
         let is_normal_attack = status_kind == *FIGHTER_STATUS_KIND_ATTACK
             || status_kind == *FIGHTER_STATUS_KIND_ATTACK_100
             || status_kind == *FIGHTER_STATUS_KIND_ATTACK_DASH
@@ -81,13 +81,9 @@ unsafe extern "C" fn luigi_frame(fighter: &mut L2CFighterCommon) {
             || status_kind == *FIGHTER_STATUS_KIND_ATTACK_AIR;
 
         if is_normal_attack {
-            // Beschleunigt die Animation extrem (6x Tempo), damit die Hitbox sofort da ist!
             MotionModule::set_rate(fighter.module_accessor, 6.0);
-
-            // Erlaubt sofortiges Abbrechen in die nächste Attacke – auch ohne Treffer!
             CancelModule::enable_cancel(fighter.module_accessor);
 
-            // Wenn du mitten im Angriff erneut A drückst -> sofortiger Reset für den nächsten Schlag!
             if ControlModule::check_button_trigger(fighter.module_accessor, *CONTROL_PAD_BUTTON_ATTACK) {
                 let reset_status = if is_air { *FIGHTER_STATUS_KIND_FALL } else { *FIGHTER_STATUS_KIND_WAIT };
                 StatusModule::change_status_request_from_script(fighter.module_accessor, reset_status, true);
